@@ -57,15 +57,14 @@ module Formats
         next final
       end
 
-      line.delete_at(0)
-      unless line[0].nil?
-        txtline = line[0].gsub(": ", ":")
-        time_on, time_off = txtline.split("-->").map(&:strip)
-        line.delete_at(0)
-
-        text = line.join("|")
-        final << SubtitleIt::Subline.new(time_on, time_off, text)
-      end
+      # Find the timing line instead of assuming it is the second one: after a
+      # cue without text, a leftover blank line can sit before the number, and
+      # the first cue may have no number. Taking the wrong line for the timing
+      # gave a cue without times, and its text was lost.
+      timing_at = line.index { |l| l.include?("-->") }
+      time_on, time_off = line[timing_at].gsub(": ", ":").split("-->").map(&:strip)
+      text = line.drop(timing_at + 1).join("|")
+      final << SubtitleIt::Subline.new(time_on, time_off, text)
       final
     end
   end

@@ -38,7 +38,9 @@ module Formats
   def to_webvtt
     out = []
     @lines.each_with_index do |l, i|
-      unless l.blank?
+      # A cue without times (as in to_srt) would be written as a bare " --> ",
+      # which WebVTT readers reject, and the whole file with it.
+      unless l.blank? || l.time_on.nil? || l.time_off.nil?
         out << "#{i + 1}"
         #out << '%s --> %s' % [l.time_on.to_s(','), l.time_off.to_s(',')]
         out << "%s --> %s" % [l.time_on.to_s, l.time_off.to_s]
